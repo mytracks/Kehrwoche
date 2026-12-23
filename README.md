@@ -6,6 +6,12 @@ A macOS app that finds and removes the disk clutter of app development with Xcod
 
 ![Findings in the category Xcode](docs/screenshot.png)
 
+## Installation
+
+Download the ZIP of the [latest release](https://github.com/mytracks/Kehrwoche/releases/latest), unpack it and move the app to your Applications folder. The app is signed and notarized by Apple. It requires macOS 15 or later and runs on Apple silicon and Intel.
+
+Full Disk Access is needed only for the Trash. Everything else works without it.
+
 ## What it finds
 
 | Category | Findings |
@@ -51,8 +57,6 @@ scripts/build-release.sh
 ```
 
 The app is then in `build/release/Kehrwoche.app`. Set `SIGN_IDENTITY` to sign it with your own certificate. With credentials for Apple's notary service the script also notarizes the app and packs it into a ZIP; see the head of [the script](scripts/build-release.sh).
-
-Full Disk Access is needed only for the Trash. Everything else works without it.
 
 ## Development
 
