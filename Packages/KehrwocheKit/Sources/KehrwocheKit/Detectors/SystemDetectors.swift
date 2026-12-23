@@ -55,7 +55,7 @@ struct SystemDetector: Detector {
     ]
 
     func detect(_ context: ScanContext) async -> DetectorOutput {
-        DetectorOutput(findings: appCaches(context) + logs(context) + temporaryFiles(context))
+        DetectorOutput(findings: appCaches(context) + logs(context) + (await temporaryFiles(context)))
     }
 
     private func appCaches(_ context: ScanContext) -> [Finding] {
@@ -82,20 +82,28 @@ struct SystemDetector: Detector {
         }
     }
 
-    private func temporaryFiles(_ context: ScanContext) -> [Finding] {
+    private func temporaryFiles(_ context: ScanContext) async -> [Finding] {
         let environment = context.environment
-        return [environment.sharedTemporaryFolder, environment.userTemporaryFolder].compactMap(\.self).flatMap { folder in
-            Files.names(in: folder).compactMap { name -> Finding? in
+        var findings: [Finding] = []
+        for folder in [environment.sharedTemporaryFolder, environment.userTemporaryFolder].compactMap(\.self) {
+            for name in Files.names(in: folder) {
                 let path = folder.appending(component: name)
                 guard FileStatus(path: path)?.owner == environment.userID, !name.hasPrefix("com.apple."),
                       // Session files of Claude Code have their own category.
                       name != "claude-\(environment.userID)"
-                else { return nil }
-                return Finding(
+                else { continue }
+                // Tests and builds leave tens of thousands of tiny folders here. They are sorted out right away,
+                // because as findings they would slow down the whole analysis.
+                guard let measurement = try? await DirectorySizer.measure([path]) else { return findings }
+                guard measurement.bytes >= context.settings.minimumSize else { continue }
+                if let finding = Finding(
                     kind: .temporaryFiles, title: name, path: path, root: folder, risk: .safe,
-                    reasons: [.notChangedRecently])
+                    reasons: [.notChangedRecently]) {
+                    findings.append(finding)
+                }
             }
         }
+        return findings
     }
 }
 

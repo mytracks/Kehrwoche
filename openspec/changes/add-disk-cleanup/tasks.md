@@ -2,7 +2,7 @@
 
 ## 1. Project setup
 
-- [ ] 1.1 Create `project.yml`, app target, package `KehrwocheKit`, `.gitignore` and `CLAUDE.md`; verify `xcodegen generate`, `xcodebuild build` and `swift build` succeed
+- [x] 1.1 Create `project.yml`, app target, package `KehrwocheKit`, `.gitignore` and `CLAUDE.md`; verify `xcodegen generate`, `xcodebuild build` and `swift build` succeed
 
 ## 2. Foundation of the package
 
@@ -30,18 +30,18 @@
 
 ## 5. App
 
-- [ ] 5.1 Window with sidebar, overview, volumes and progress; verify by running the app
-- [ ] 5.2 Category view with selection, reasons, reveal and exclusion; verify by running the app
-- [ ] 5.3 Confirmation, progress and result of a removal; verify in the app with a fixture home
-- [ ] 5.4 Settings for project folders, periods, minimum size and exclusions; verify by running the app
-- [ ] 5.5 German and English texts; verify that the catalog has no missing translations
-- [ ] 5.6 App icon; verify in the built app
+- [x] 5.1 Window with sidebar, overview, volumes and progress; verify by running the app
+- [x] 5.2 Category view with selection, reasons, reveal and exclusion; verify by running the app
+- [x] 5.3 Confirmation, progress and result of a removal; verify in the app with a fixture home
+- [x] 5.4 Settings for project folders, periods, minimum size and exclusions; verify by running the app
+- [x] 5.5 German and English texts; verify that the catalog has no missing translations
+- [x] 5.6 App icon; verify in the built app
 
 ## 6. Integration
 
-- [ ] 6.1 README with purpose, safety rules, build and limits; verify that the documented commands run as written
-- [ ] 6.2 Verify all tests, a release build and `openspec validate --all --strict`
-- [ ] 6.3 Verify a complete run in the app: scan of real data without removal, and removal on a fixture home
+- [x] 6.1 README with purpose, safety rules, build and limits; verify that the documented commands run as written
+- [x] 6.2 Verify all tests, a release build and `openspec validate --all --strict`
+- [x] 6.3 Verify a complete run in the app: scan of real data without removal, and removal on a fixture home
 
 ## Workflow follow-up
 

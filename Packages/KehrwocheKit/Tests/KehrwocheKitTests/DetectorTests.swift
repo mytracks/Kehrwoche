@@ -23,7 +23,7 @@ struct XcodeDetectorTests {
         }
         let findings = await detect(home)
         #expect(findings.titled("Here")?.reasons == [.regenerated])
-        #expect(findings.titled("Gone")?.reasons.first == .projectMissing(path: home.home + "/Projects/Gone/Gone.xcodeproj"))
+        #expect(findings.titled("Gone")?.reasons == [.projectMissing(path: home.home + "/Projects/Gone/Gone.xcodeproj")])
         #expect(findings.titled("Away")?.reasons.first
             == .volumeNotMounted(path: home.base + "/Volumes/External/Away.xcodeproj"))
         #expect(findings.allSatisfy { $0.risk == .safe && $0.kind == .derivedData })
@@ -230,6 +230,7 @@ struct ClaudeCodeDetectorTests {
     @Test func sessionsAndOldVersionsButNoConversations() async throws {
         let home = try TestHome()
         try home.file("\(home.base)/tmp/claude-\(getuid())/s/123/file")
+        try home.file("\(home.base)/tmp/claude-\(getuid())/s/456/scratchpad/ios-build/file")
         try home.file(".claude/projects/p/history.jsonl", bytes: 100_000)
         for version in ["2.1.9", "2.1.10", "2.1.11"] {
             try home.file("Library/Application Support/Claude/claude-code/\(version)/claude")
@@ -241,6 +242,7 @@ struct ClaudeCodeDetectorTests {
             withDestinationPath: home.home + "/.local/share/claude/versions/2.1.9")
         let findings = await ClaudeCodeDetector().detect(home.context()).findings
         #expect(findings.titled("123")?.kind == .claudeSession)
+        #expect(findings.titled("456")?.reasons.first == .contents(["ios-build"]))
         #expect(findings.filter { $0.kind == .claudeVersion }.map(\.location.lastComponent) == ["2.1.9", "2.1.10", "2.1.10"])
         #expect(!findings.contains { $0.location.contains(".claude/projects") })
     }
@@ -262,6 +264,16 @@ struct SystemDetectorTests {
         let packages = await PackageCacheDetector().detect(home.context()).findings
         #expect(packages.titled("Homebrew")?.risk == .safe)
         #expect(packages.titled("Maven")?.risk == .review)
+    }
+
+    @Test func smallTemporaryFilesDoNotBecomeFindings() async throws {
+        let home = try TestHome()
+        for number in 0..<200 { try home.file("\(home.base)/usertmp/small-\(number)/a") }
+        try home.file("\(home.base)/usertmp/large/a", bytes: 2_000_000)
+        var settings = ScanSettings()
+        settings.minimumSize = 1_000_000
+        let context = ScanContext(environment: home.environment(), settings: settings)
+        #expect(await SystemDetector().detect(context).findings.map(\.title) == ["large"])
     }
 
     @Test func trash() async throws {

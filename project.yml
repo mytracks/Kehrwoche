@@ -1,0 +1,53 @@
+name: Kehrwoche
+options:
+  bundleIdPrefix: info.stichling
+  deploymentTarget:
+    macOS: "15.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+packages:
+  KehrwocheKit:
+    path: Packages/KehrwocheKit
+targets:
+  Kehrwoche:
+    type: application
+    platform: macOS
+    sources:
+      - App
+    dependencies:
+      - package: KehrwocheKit
+        product: KehrwocheKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: info.stichling.kehrwoche
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        SWIFT_EMIT_LOC_STRINGS: "YES"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: "YES"
+        ENABLE_HARDENED_RUNTIME: "YES"
+        ENABLE_APP_SANDBOX: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Signed ad hoc by default, so that everybody can build. scripts/build-release.sh accepts an identity.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 Dirk Stichling. MIT License."
+        INFOPLIST_KEY_NSDesktopFolderUsageDescription: "Kehrwoche looks for build products in the project folders you chose."
+        INFOPLIST_KEY_NSDocumentsFolderUsageDescription: "Kehrwoche looks for build products in the project folders you chose."
+        INFOPLIST_KEY_NSDownloadsFolderUsageDescription: "Kehrwoche looks for build products in the project folders you chose."
+        INFOPLIST_KEY_NSRemovableVolumesUsageDescription: "Kehrwoche looks for build products and Trash contents on this volume."
+schemes:
+  Kehrwoche:
+    build:
+      targets:
+        Kehrwoche: all
+    run:
+      config: Debug
+    test:
+      targets:
+        - package: KehrwocheKit/KehrwocheKitTests
+    archive:
+      config: Release

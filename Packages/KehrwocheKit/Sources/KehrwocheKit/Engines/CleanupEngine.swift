@@ -54,7 +54,8 @@ public struct CleanupEngine: Sendable {
         }
     }
 
-    init(environment: ScanEnvironment, moveToTrash: @escaping @Sendable (String) throws -> Void) {
+    /// Tests and the fixture mode of the app replace the Trash, so that the real one stays untouched.
+    public init(environment: ScanEnvironment, moveToTrash: @escaping @Sendable (String) throws -> Void) {
         self.environment = environment
         self.moveToTrash = moveToTrash
     }
@@ -169,6 +170,12 @@ public struct CleanupEngine: Sendable {
                 if try await isRunning(action, runtime: finding) { return .skipped(.inUse(process: "Simulator")) }
             case .removeImages(let engine, let references):
                 return try await removeImages(references, engine: engine)
+            case .removeWorktree(_, let path):
+                // Git refuses as well, but its message recommends to force the removal.
+                let status = ["status", "--porcelain", "--untracked-files=normal"]
+                if try await !Git(environment: environment).output(status, in: path).isEmpty {
+                    return .skipped(.uncommittedChanges)
+                }
             default: break
             }
             _ = try await environment.runner.output(invocation.executable, invocation.arguments, timeout: 900)

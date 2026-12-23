@@ -42,6 +42,7 @@ public struct ScanEngine: Sendable {
         }
 
         var accepted: [Finding] = []
+        var acceptedIDs: Set<Finding.ID> = []
         var waiting: [Finding] = []
         var measuring = 0
         var completed = 0
@@ -62,6 +63,7 @@ public struct ScanEngine: Sendable {
                     output.issues.forEach { publish(.issue($0)) }
                     let change = Self.merge(output.findings, into: accepted, exclusions: settings.exclusions)
                     accepted = change.accepted
+                    acceptedIDs = Set(accepted.map(\.id))
                     change.withdrawn.forEach { publish(.withdrawn($0)) }
                     waiting.removeAll { change.withdrawn.contains($0.id) }
                     for var finding in change.added {
@@ -78,7 +80,7 @@ public struct ScanEngine: Sendable {
                     }
                 case .measured(var finding, let measurement):
                     measuring -= 1
-                    guard let measurement, accepted.contains(where: { $0.id == finding.id }) else { break }
+                    guard let measurement, acceptedIDs.contains(finding.id) else { break }
                     finding.size = .exact(measurement.bytes)
                     if finding.usesContentDate, let newest = measurement.newestModification {
                         // Files from archives can carry dates in the future.
@@ -87,7 +89,7 @@ public struct ScanEngine: Sendable {
                     Self.publish(finding, settings: settings, publish)
                 }
                 while measuring < measurementLimit, !waiting.isEmpty {
-                    let finding = waiting.removeFirst()
+                    let finding = waiting.removeLast()
                     measuring += 1
                     group.addTask { .measured(finding, try? await DirectorySizer.measure(finding.measuredPaths)) }
                 }

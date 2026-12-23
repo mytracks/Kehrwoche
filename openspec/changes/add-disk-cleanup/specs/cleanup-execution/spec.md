@@ -52,7 +52,7 @@ The app SHALL remove simulators, runtimes, worktrees and container data through 
 
 #### Scenario: Worktree changed in the meantime
 - **WHEN** a file was added to a worktree after the analysis
-- **THEN** Git refuses the removal and the app reports it as failed
+- **THEN** the worktree is kept and the result names the uncommitted changes as the reason
 
 ### Requirement: Result
 The app SHALL report for each finding whether it was removed, skipped or failed, with the reason, and SHALL show the change of the available space.

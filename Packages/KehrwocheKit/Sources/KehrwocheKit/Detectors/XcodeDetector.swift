@@ -38,7 +38,7 @@ struct XcodeDetector: Detector {
                 var reasons: [Reason] = [.regenerated]
                 switch Self.state(of: project, volumesFolder: context.environment.volumesFolder) {
                 case .exists: break
-                case .missing: reasons.insert(.projectMissing(path: project), at: 0)
+                case .missing: reasons = [.projectMissing(path: project)]
                 case .volumeNotMounted: reasons.insert(.volumeNotMounted(path: project), at: 0)
                 }
                 return Finding(

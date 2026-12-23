@@ -71,6 +71,7 @@ public enum Reason: Hashable, Sendable {
     case recognizedOnlyByGitIgnore
     case mayHoldLocalWork
     case sessionTemporaryFiles
+    case contents([String])
     case noUnfinishedWork
     case branchIsKept(String)
     case commitIsKept

@@ -262,7 +262,7 @@ struct CleanupEngineTests {
         #expect(home.exists(first) && home.exists(second))
     }
 
-    @Test func gitRefusesAChangedWorktree() async throws {
+    @Test func keepsAChangedWorktree() async throws {
         let home = try TestHome()
         let repository = home.home + "/P/app"
         try home.file("P/app/a.txt")
@@ -276,10 +276,7 @@ struct CleanupEngineTests {
             removal: .tool(.removeWorktree(repository: repository, path: path)))
 
         let added = try home.file(path + "/new.txt")
-        guard case .failed = await clean(home, [finding]).report.items.first?.outcome else {
-            Issue.record("Git must refuse")
-            return
-        }
+        #expect(await clean(home, [finding]).report.items.first?.outcome == .skipped(.uncommittedChanges))
         #expect(home.exists(added))
 
         try FileManager.default.removeItem(atPath: added)

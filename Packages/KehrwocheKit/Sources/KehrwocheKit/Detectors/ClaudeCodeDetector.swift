@@ -15,11 +15,21 @@ struct ClaudeCodeDetector: Detector {
         return Files.subfolders(of: root).flatMap { group in
             let folder = root.appending(component: group)
             return Files.subfolders(of: folder).compactMap { session in
-                Finding(
-                    kind: .claudeSession, title: session, path: folder.appending(component: session), root: root,
-                    risk: .safe, reasons: [.sessionTemporaryFiles])
+                let path = folder.appending(component: session)
+                let contents = Self.contents(of: path)
+                return Finding(
+                    kind: .claudeSession, title: session, path: path, root: root, risk: .safe,
+                    reasons: (contents.isEmpty ? [] : [.contents(contents)]) + [.sessionTemporaryFiles])
             }
         }
+    }
+
+    /// Names that help to recognize a session, because its folder carries only a number.
+    static func contents(of session: String) -> [String] {
+        let scratchpad = session.appending(component: "scratchpad")
+        let folder = Files.isDirectory(scratchpad) ? scratchpad : session
+        let names = Files.names(in: folder).filter { !$0.hasPrefix(".") }
+        return Array(names.prefix(4)) + (names.count > 4 ? ["…"] : [])
     }
 
     private func versions(_ context: ScanContext) -> [Finding] {

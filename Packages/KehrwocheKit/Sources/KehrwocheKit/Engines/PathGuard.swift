@@ -10,6 +10,7 @@ public enum SkipReason: Hashable, Sendable {
     case protectedLocation
     case inUse(process: String)
     case openFilesUnknown
+    case uncommittedChanges
 }
 
 /// Decides whether a file or folder may be removed. Every removal of files has to pass this check.
