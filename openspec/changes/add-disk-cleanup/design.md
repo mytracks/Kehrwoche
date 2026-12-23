@@ -8,6 +8,7 @@ New project, see proposal.md for the motivation. Measurements on a real developm
 - 56 container images report far more than 100 GB if their sizes are added up, but occupy 11 GB together because they share layers.
 - The disk image of the Podman machine occupied 30.3 GB on the host while 23.4 GB were used inside. The machine trims itself only once a week.
 - `du` needs many minutes for the same folders, so size calculation dominates the scan time.
+- `~/Library/Developer/CoreDevice/DeviceFS` looks like 12 GB of local data but is a mounted file system with the app data of paired iPhones and iPads.
 - `build` folders contain release products (`.xcarchive`, DMG) next to intermediate files.
 
 ## Goals / Non-Goals
@@ -61,7 +62,7 @@ The difference between occupied blocks of the disk image and used space inside t
 Default is permanent deletion, because the purpose is to free space and most findings are regenerated. Files with the rating caution always go to the Trash. The choice is remembered.
 
 ### Path guard
-`PathGuard` checks each target immediately before removal (see spec cleanup-execution). It resolves the parent folder and compares it to the path at scan time, compares device and inode, and refuses a list of protected locations including all their ancestors. It is the only code path to `removeItem` and `trashItem`.
+`PathGuard` checks each target immediately before removal (see spec cleanup-execution). It resolves the parent folder and compares it to the path at scan time, compares device and inode, and refuses a list of protected locations including all their ancestors, and everything below `~/Library/Developer/CoreDevice`. It is the only code path to `removeItem` and `trashItem`.
 
 ### Commands
 `CommandRunner` starts processes with an absolute path, an argument array, a small fixed environment, and a time limit. Apps started from the Finder have no shell `PATH`, so tools are searched in known locations. `simctl` is called only if `xcode-select -p` succeeds, since `xcrun` would otherwise open an installation dialog.

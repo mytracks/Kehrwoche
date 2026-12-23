@@ -62,3 +62,11 @@ The app SHALL list the simulator sets that Xcode creates for parallel tests and 
 #### Scenario: Leftover test clones
 - **WHEN** the set for parallel tests contains simulators
 - **THEN** the set is listed as one finding rated safe
+
+### Requirement: Data on connected devices is not touched
+The app MUST NOT analyze, measure or remove anything in the folder where macOS makes the app data of paired iPhones and iPads available, because changes there affect the device itself.
+
+#### Scenario: Paired iPhone
+- **WHEN** the file system of a paired iPhone is mounted below `~/Library/Developer/CoreDevice`
+- **THEN** nothing below this folder is listed
+- **AND** a removal of anything below this folder is refused
