@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  Language:
+  - Everything in the repository is English: OpenSpec artifacts, README, code, identifiers,
+    comments and commit messages. The conversation with the developer is in German.
+  - The UI is localized in German and English through a String Catalog.
+
+  Product:
+  - Kehrwoche is a macOS app (SwiftUI) that frees disk space on Macs used for app development
+    with Xcode and coding agents such as Claude Code.
+  - The app analyzes, explains and suggests. It deletes only what the user selected and
+    confirmed. A wrong deletion is worse than a missed suggestion: when in doubt, do not offer.
+
+  Platform and distribution:
+  - Swift 6 with strict concurrency, SwiftUI, deployment target macOS 15, arm64 and x86_64.
+  - Public repository under the MIT license. No third-party dependencies.
+  - Distributed outside the Mac App Store: no App Sandbox (the data lies outside of it),
+    Hardened Runtime on.
+
+  Architecture:
+  - All logic lives in the UI-independent Swift package Packages/KehrwocheKit and is tested there.
+    The app target only holds SwiftUI views, view state and localized texts.
+  - The package returns typed values (kinds, reasons, blockers), never user-facing sentences.
+  - External tools run as a process with an argument array, never through a shell.
+
+  Safety rules (binding for every change):
+  - Scanning is read-only.
+  - Tests and debugging never remove real user data; they work on fixtures in temporary folders
+    and with a fake command runner.
+  - No network access and no telemetry.
+
+rules:
+  specs:
+    - Describe observable behavior; keep paths and tool names only where they define the scope.
+  tasks:
+    - Every task names its verification.
