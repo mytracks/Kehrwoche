@@ -13,7 +13,7 @@ A macOS app that finds and removes the disk clutter of app development with Xcod
 | Xcode | Derived data per project, shared caches, device support files, archives |
 | Simulators | Simulators, runtimes, leftover test simulators |
 | Projects | `build`, `DerivedData`, `.build`, `node_modules`, `Pods`, `target` and similar folders in your project folders |
-| Claude Code | Temporary session files, worktrees without unfinished work, old versions |
+| Claude Code | Temporary session files with the name of the session, worktrees without unfinished work, old versions |
 | Containers | Unused images, containers and volumes of Podman and Docker, build cache, unused space in the disk image of the Podman machine |
 | Package managers | Caches of Homebrew, Swift Package Manager, npm, CocoaPods, pip, Gradle, Cargo and others |
 | Caches and Trash | Large app caches, logs, temporary files, Trash |

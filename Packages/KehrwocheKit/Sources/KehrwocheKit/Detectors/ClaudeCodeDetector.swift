@@ -1,6 +1,6 @@
 import Foundation
 
-/// Finds temporary session files and old versions. Conversations in `~/.claude` are never looked at.
+/// Finds temporary session files and old versions. Conversations in `~/.claude/projects` are never looked at.
 struct ClaudeCodeDetector: Detector {
     func detect(_ context: ScanContext) async -> DetectorOutput {
         DetectorOutput(findings: sessions(context) + versions(context))
@@ -12,19 +12,20 @@ struct ClaudeCodeDetector: Detector {
         guard let status = FileStatus(path: root), status.isDirectory, status.owner == environment.userID else {
             return []
         }
+        let names = ClaudeSessionNames(home: context.home)
         return Files.subfolders(of: root).flatMap { group in
             let folder = root.appending(component: group)
             return Files.subfolders(of: folder).compactMap { session in
                 let path = folder.appending(component: session)
                 let contents = Self.contents(of: path)
                 return Finding(
-                    kind: .claudeSession, title: session, path: path, root: root, risk: .safe,
+                    kind: .claudeSession, title: names[session] ?? session, path: path, root: root, risk: .safe,
                     reasons: (contents.isEmpty ? [] : [.contents(contents)]) + [.sessionTemporaryFiles])
             }
         }
     }
 
-    /// Names that help to recognize a session, because its folder carries only a number.
+    /// Names that help to recognize what a session worked on.
     static func contents(of session: String) -> [String] {
         let scratchpad = session.appending(component: "scratchpad")
         let folder = Files.isDirectory(scratchpad) ? scratchpad : session

@@ -52,7 +52,11 @@ mkdir -p "$HOME_FOLDER/Projects/Library"
 echo "// package" > "$HOME_FOLDER/Projects/Library/Package.swift"
 fill "$HOME_FOLDER/Projects/Library/.build" 70 40
 
-fill "$BASE/tmp/claude-$(id -u)/s/123456789012" 150 5
+# The number belongs to this session ID, see ClaudeSessionNames.
+fill "$BASE/tmp/claude-$(id -u)/s/646178507792" 150 5
+sessions="$HOME_FOLDER/Library/Application Support/Claude/claude-code-sessions/account/organization"
+mkdir -p "$sessions"
+echo '{"title": "Weather redesign", "cliSessionId": "00000000-0000-4000-8000-000000000001"}' > "$sessions/local_1.json"
 fill "$BASE/tmp/claude-$(id -u)/s/210987654321" 35 0
 # Many entries below the minimum size, as in a real folder for temporary files.
 for number in $(seq 5000); do echo "$number" > "$BASE/usertmp/small-$number"; done

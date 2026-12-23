@@ -7,7 +7,7 @@ Finds what sessions of Claude Code leave behind, without endangering running ses
 ## Requirements
 
 ### Requirement: Temporary session files
-The app SHALL list the temporary folders of Claude Code sessions individually and rate them safe once they have not been changed for the configured number of days.
+The app SHALL list the temporary folders of Claude Code sessions individually, with the name of the session if it is known, and rate them safe once they have not been changed for the configured number of days.
 
 #### Scenario: Finished session
 - **WHEN** a session folder has not been changed for longer than the configured period and no process uses it
@@ -16,6 +16,14 @@ The app SHALL list the temporary folders of Claude Code sessions individually an
 #### Scenario: Recent session
 - **WHEN** a session folder was changed today
 - **THEN** it is not preselected
+
+#### Scenario: Session with a name
+- **WHEN** a session folder belongs to a session that Claude Code lists under a name
+- **THEN** the finding shows this name, and the folder remains visible
+
+#### Scenario: Session without a known name
+- **WHEN** no session list names the session of a folder
+- **THEN** the finding shows the name of the folder
 
 ### Requirement: Worktrees without unfinished work
 The app SHALL offer Git worktrees that Claude Code created in a project only if they have no uncommitted or untracked files and their commit is contained in a branch or tag. They need a review.
@@ -45,7 +53,7 @@ The app SHALL list installed versions of Claude Code that are older than the new
 - **THEN** the two older ones are listed and the newest is not
 
 ### Requirement: Conversations are not touched
-The app MUST NOT offer conversation histories, settings, memories or credentials of Claude Code.
+The app MUST NOT offer conversation histories, settings, memories or credentials of Claude Code, and MUST NOT read conversation histories.
 
 #### Scenario: History folder
 - **WHEN** the folder with conversation histories occupies several gigabytes

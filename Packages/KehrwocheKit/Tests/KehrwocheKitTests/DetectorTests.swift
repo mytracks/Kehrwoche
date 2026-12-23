@@ -248,6 +248,51 @@ struct ClaudeCodeDetectorTests {
     }
 }
 
+struct ClaudeSessionNamesTests {
+    private func title(of folder: String, in home: TestHome) async throws -> String? {
+        let path = try home.file("\(home.base)/tmp/claude-\(getuid())/\(folder)/scratchpad/file").parentPath.parentPath
+        return await ClaudeCodeDetector().detect(home.context()).findings.first { $0.path == path }?.title
+    }
+
+    private func json(_ path: String, _ text: String, in home: TestHome) throws {
+        try Data(text.utf8).write(to: URL(filePath: home.file(path)))
+    }
+
+    @Test func folderNumber() {
+        #expect(ClaudeSessionNames.folderNumber(of: "00000000-0000-4000-8000-000000000001") == "646178507792")
+    }
+
+    @Test func namesOfDesktopSessions() async throws {
+        let home = try TestHome()
+        try json("Library/Application Support/Claude/claude-code-sessions/a/b/local_1.json",
+                 #"{"title": "Weather app", "cliSessionId": "new", "priorCliSessionIds": ["old"]}"#, in: home)
+        for id in ["new", "old"] {
+            #expect(try await title(of: "s/\(ClaudeSessionNames.folderNumber(of: id))", in: home) == "Weather app")
+            #expect(try await title(of: "-Users-me-Weather/\(id)", in: home) == "Weather app")
+        }
+    }
+
+    @Test func namesOfRunningSessions() async throws {
+        let home = try TestHome()
+        try json(".claude/sessions/1.json", #"{"sessionId": "cli", "name": "Terminal"}"#, in: home)
+        #expect(try await title(of: "s/\(ClaudeSessionNames.folderNumber(of: "cli"))", in: home) == "Terminal")
+    }
+
+    @Test func folderNameWithoutKnownName() async throws {
+        let home = try TestHome()
+        let folder = "Library/Application Support/Claude/claude-code-sessions/a/b"
+        try json("\(folder)/local_1.json", "damaged", in: home)
+        try json("\(folder)/local_2.json", #"{"title": "  ", "cliSessionId": "blank"}"#, in: home)
+        try json("\(folder)/local_3.json", #"{"title": 5, "cliSessionId": "number", "priorCliSessionIds": "x"}"#, in: home)
+        // Only the conversation knows this session, and it must not be read.
+        try json(".claude/projects/p/hidden.jsonl", #"{"sessionId": "hidden", "title": "Secret"}"#, in: home)
+        for id in ["blank", "number", "hidden"] {
+            let number = ClaudeSessionNames.folderNumber(of: id)
+            #expect(try await title(of: "s/\(number)", in: home) == number)
+        }
+    }
+}
+
 struct SystemDetectorTests {
     @Test func cachesLogsAndTemporaryFiles() async throws {
         let home = try TestHome()
