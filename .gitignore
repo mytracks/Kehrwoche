@@ -20,3 +20,14 @@ build/
 # Claude Code local settings
 .claude/settings.local.json
 .claude/worktrees/
+
+# Keys, certificates and other secrets
+*.p12
+*.p8
+*.pem
+*.key
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env
+.env.*
