@@ -50,7 +50,7 @@ brew install xcodegen
 scripts/build-release.sh
 ```
 
-The app is then in `build/release/Kehrwoche.app`. Set `SIGN_IDENTITY` to sign it with your own certificate.
+The app is then in `build/release/Kehrwoche.app`. Set `SIGN_IDENTITY` to sign it with your own certificate. With credentials for Apple's notary service the script also notarizes the app and packs it into a ZIP; see the head of [the script](scripts/build-release.sh).
 
 Full Disk Access is needed only for the Trash. Everything else works without it.
 
